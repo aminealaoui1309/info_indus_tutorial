@@ -17,9 +17,9 @@
 
 # -- Project information -----------------------------------------------------
 
-project = "Cours d'Informatique Industrielle avec ROS2"
-copyright = "2024, Manuel YGUEL"
-author = "Manuel YGUEL"
+project = "Système 5 barres de dessin robotisé avec Raspberry Pi et ROS2"
+copyright = "2026, Mohamed-Amine ALAOUI"
+author = "Mohamed-Amine ALAOUI"
 
 # The full version, including alpha/beta/rc tags
 release = "1.0.0"
