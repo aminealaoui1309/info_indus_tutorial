@@ -1,56 +1,56 @@
 name: Documentation
 
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the master branch
   push:
     branches: [ rolling ]
-
-  # Allows you to run this workflow manually from the Actions tab
+  pull_request:
+    branches: [ rolling ]
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
   build_documentation:
-    # The type of runner that the job will run on
     runs-on: ubuntu-22.04
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
 
       - name: Install dependencies
         run: |
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq graphviz
-            cd ./doc/sphinx/
-            python3 -m venv .venv
-            source .venv/bin/activate
-            pip install --upgrade pip
-            pip install "sphinx<8.0" "docutils<0.21" sphinx-copybutton sphinx-rtd-theme sphinx-tabs sphinx-design myst-parser
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq graphviz
+          cd ./doc/sphinx/
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install --upgrade pip
+          pip install "sphinx<8.0" "docutils<0.21" sphinx-copybutton sphinx-rtd-theme sphinx-tabs sphinx-design myst-parser
 
-      - name: Build documentation
+      - name: Test - Build strict (sans warnings)
         run: |
-            cd ./doc/sphinx/
-            source .venv/bin/activate
-            make html
-            cd ../..
+          cd ./doc/sphinx/
+          source .venv/bin/activate
+          sphinx-build -W -b html source build/html
+
+      - name: Test - Vérification des liens externes
+        run: |
+          cd ./doc/sphinx/
+          source .venv/bin/activate
+          sphinx-build -b linkcheck source build/linkcheck
 
       - name: Create commit
+        if: github.event_name != 'pull_request'
         run: |
-            git clone https://github.com/aminealaoui1309/info_indus_tutorial.git --branch gh-pages --single-branch gh-pages || mkdir gh-pages
-            mkdir -p gh-pages/docs/
-            cp -r ./doc/sphinx/build/html/* gh-pages/
-            cd gh-pages
-            git config --local user.email "action@github.com"
-            git config --local user.name "GitHub Action"
-            touch .nojekyll
-            git add .
-            git commit -m "Update documentation" -a || true
+          git clone https://github.com/aminealaoui1309/info_indus_tutorial.git --branch gh-pages --single-branch gh-pages || mkdir gh-pages
+          mkdir -p gh-pages/docs/
+          cp -r ./doc/sphinx/build/html/* gh-pages/
+          cd gh-pages
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          touch .nojekyll
+          git add .
+          git commit -m "Update documentation" -a || true
 
       - name: Push changes
+        if: github.event_name != 'pull_request'
         uses: ad-m/github-push-action@master
         with:
           branch: gh-pages
